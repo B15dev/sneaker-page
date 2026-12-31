@@ -174,11 +174,13 @@ body{
 }
 
 .tr{position:absolute;right:calc(22 * var(--u));top:calc(24 * var(--u));z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:calc(7 * var(--u))}
+
 .sneakers{
   font-size:calc(16 * var(--u));
   font-weight:800;
   letter-spacing:.045em;
   color:#fff;
+  text-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(18,6,4,.5);
   margin-bottom:calc(2 * var(--u));
 }
 .rows{display:flex;flex-direction:column;gap:calc(9 * var(--u))}
@@ -193,8 +195,8 @@ body{
 .ihex svg{width:62%;height:62%}
 .ihex.txt{font-size:calc(9 * var(--u));font-weight:700;color:#fff;letter-spacing:.02em}
 .row .meta{display:flex;flex-direction:column;line-height:1.12}
-.row .meta b{font-size:calc(10.5 * var(--u));font-weight:600;color:#fff}
-.row .meta span{font-size:calc(6.4 * var(--u));font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.72);text-transform:uppercase;margin-top:calc(2 * var(--u))}
+.row .meta b{font-size:calc(10.5 * var(--u));font-weight:600;color:#fff;text-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(16,5,3,.5)}
+.row .meta span{font-size:calc(6.4 * var(--u));font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.86);text-transform:uppercase;margin-top:calc(2 * var(--u));text-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(16,5,3,.5)}
 
 /* carousel */
 .carousel{
@@ -522,6 +524,34 @@ SLIDES.forEach((m,i)=>{
 });
 
 let firstPaint=true;
+
+// Auto-fit the wordmark: every colourway name fills the same width, with equal
+// margins inside the card, and never crosses the card's right edge.
+const cardEl=document.querySelector('.card');
+function fitWordmark(){
+  if(!cardEl) return;
+  const cardW=cardEl.clientWidth||1;
+  const k=cardW/866;
+  const left=104*k;                       // left margin, as in the design
+  // right limit: the left edge of the label column, so the type never runs under the labels
+  const cardLeft=cardEl.getBoundingClientRect().left;
+  let limit=cardW-40*k;
+  document.querySelectorAll('.row .meta').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.width>0) limit=Math.min(limit,r.left-cardLeft-7*k);
+  });
+  const target=Math.max(140*k,limit-left);
+  wordmark.style.fontSize='';             // back to the design size before measuring
+  const base=152*k;
+  const w=wordmark.getBoundingClientRect().width;
+  if(!w) return;
+  const px=base*(target/w);               // one width for every colourway name
+  wordmark.style.fontSize=(px/cardW*100).toFixed(4)+'cqw';
+}
+function refit(){ requestAnimationFrame(fitWordmark); }
+window.addEventListener('resize',refit);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(refit);}
+
 function render(){
   const m=MODELS[SLIDES[idx]];
   document.documentElement.style.setProperty('--card',m.card);
@@ -533,12 +563,14 @@ function render(){
   wordmark.classList.add('out'); shoe.classList.add('out');
   setTimeout(()=>{
     wordmark.textContent=m.name;
+    fitWordmark();
     shoe.src=m.shoe;
     logoImg.src=m.shoe;
     document.getElementById('rowCode').textContent=m.code;
     document.getElementById('rowName').textContent=m.name.replace(/([a-z])([A-Z])/g,'$1 $2');
     document.getElementById('rowSub').textContent=m.sub;
     wordmark.classList.remove('out'); shoe.classList.remove('out');
+    requestAnimationFrame(fitWordmark);
   },160);
 
   [...thumbsEl.children].forEach((t,i)=>t.classList.toggle('active',i===idx));
