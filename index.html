@@ -386,16 +386,16 @@ body{
   transition:background-color .6s ease;
 }
 @media (max-width:640px){
-  .page{padding:10px 6px 14px;gap:6px;justify-content:space-between}
+  .page{min-height:0;padding:10px 8px 14px;gap:10px;justify-content:flex-start}
   .topbar{justify-content:center;gap:6px}
   .pills{gap:6px;justify-content:center}
   .handle{margin-left:0}
-  .stage{padding:0}
+  .stage{flex:0 0 auto;padding:0;display:block}
   /* a phone is narrow: give the card more height and a readable floor for the
      small type, which would otherwise scale down to 3-5px */
   .card{width:97vw;border-radius:16px;aspect-ratio:866/600}
-  .segrow{padding:8px 0 4px}
-  .foot{flex-direction:column;gap:6px;text-align:center;padding-bottom:4px}
+  .segrow{padding:10px 0 10px}
+  .foot{flex-direction:column;gap:6px;text-align:center;padding:14px 0 6px;margin-top:0}
 
   .sneakers{font-size:11px}
   .ihex{width:16px;height:16px}
